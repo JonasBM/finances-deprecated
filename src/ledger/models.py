@@ -1,7 +1,11 @@
 from django.db import models
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.utils import timezone
 from django.core.validators import MinValueValidator
+from django.db.models.signals import post_save, post_delete
+from django.dispatch import receiver
+
+User = get_user_model()
 
 
 class Account(models.Model):
@@ -63,7 +67,7 @@ class Transaction(models.Model):
     ]
 
     account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name="transactions")
-    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(0.01)])
     transaction_type = models.CharField(max_length=20, choices=TRANSACTION_TYPES)
     category = models.ForeignKey(
         Category, on_delete=models.SET_NULL, null=True, blank=True, related_name="transactions"
@@ -78,21 +82,51 @@ class Transaction(models.Model):
     def __str__(self):
         return f"{self.date}: {self.description} - {self.amount}"
 
-    def save(self, *args, **kwargs):
-        is_new = self.pk is None
-        super().save(*args, **kwargs)
-
-        # Update account balance
-        if is_new:
-            account = self.account
-            if self.transaction_type == "INCOME":
-                account.balance += self.amount
-            elif self.transaction_type == "EXPENSE":
-                account.balance -= self.amount
-            account.save()
-
     class Meta:
         ordering = ["-date", "-created_at"]
+
+
+# Signal handlers for Transaction model
+@receiver(post_save, sender=Transaction)
+def update_account_balance_on_save(sender, instance, created, **kwargs):
+    """Update account balance when a transaction is created or updated"""
+    if created:
+        # New transaction - simply add or subtract from account balance
+        if instance.transaction_type == "INCOME":
+            instance.account.balance += instance.amount
+        elif instance.transaction_type == "EXPENSE":
+            instance.account.balance -= instance.amount
+    else:
+        # For updates, we need to fetch the original instance
+        try:
+            old_transaction = Transaction.objects.get(pk=instance.pk)
+            
+            # Reverse the effect of the old transaction
+            if old_transaction.transaction_type == "INCOME":
+                instance.account.balance -= old_transaction.amount
+            elif old_transaction.transaction_type == "EXPENSE":
+                instance.account.balance += old_transaction.amount
+                
+            # Apply the effect of the updated transaction
+            if instance.transaction_type == "INCOME":
+                instance.account.balance += instance.amount
+            elif instance.transaction_type == "EXPENSE":
+                instance.account.balance -= instance.amount
+        except Transaction.DoesNotExist:
+            pass  # Handle this gracefully
+            
+    instance.account.save(update_fields=["balance"])
+
+
+@receiver(post_delete, sender=Transaction)
+def update_account_balance_on_delete(sender, instance, **kwargs):
+    """Update account balance when a transaction is deleted"""
+    if instance.transaction_type == "INCOME":
+        instance.account.balance -= instance.amount
+    elif instance.transaction_type == "EXPENSE":
+        instance.account.balance += instance.amount
+    
+    instance.account.save(update_fields=["balance"])
 
 
 class RecurringTransaction(models.Model):

@@ -1,8 +1,9 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db.models import Sum, Count
+from django.db.models import Sum
 from django.utils import timezone
+from django.core.paginator import Paginator
 from datetime import datetime, timedelta
 
 from .models import Account, Category, Transaction, RecurringTransaction, Budget, Forecast
@@ -17,14 +18,15 @@ def dashboard(request):
     accounts = Account.objects.filter(user=request.user, is_active=True)
     total_balance = accounts.aggregate(total=Sum("balance"))["total"] or 0
 
-    # Recent transactions
-    recent_transactions = Transaction.objects.filter(account__user=request.user).order_by("-date", "-created_at")[:10]
-
-    # Get upcoming recurring transactions for the next 30 days
-    today = timezone.now().date()
-    thirty_days = today + timedelta(days=30)
+    # Recent transactions with select_related to optimize queries
+    recent_transactions = (
+        Transaction.objects.filter(account__user=request.user)
+        .select_related("account", "category")
+        .order_by("-date", "-created_at")[:10]
+    )
 
     # Get monthly summary - income vs expenses
+    today = timezone.now().date()
     start_of_month = today.replace(day=1)
     income = (
         Transaction.objects.filter(
@@ -42,7 +44,9 @@ def dashboard(request):
 
     # Budget status
     budget_data = []
-    budgets = Budget.objects.filter(user=request.user, period_start__lte=today, period_end__gte=today)
+    budgets = Budget.objects.filter(
+        user=request.user, period_start__lte=today, period_end__gte=today
+    ).select_related("category")
 
     for budget in budgets:
         spent = (
@@ -95,8 +99,17 @@ def account_detail(request, pk):
     """Display account details and transactions"""
     account = get_object_or_404(Account, pk=pk, user=request.user)
 
-    # Get transactions for this account
-    transactions = Transaction.objects.filter(account=account).order_by("-date")
+    # Get transactions for this account with prefetch_related for category
+    transactions = (
+        Transaction.objects.filter(account=account)
+        .select_related("category")
+        .order_by("-date")
+    )
+    
+    # Pagination for transactions
+    paginator = Paginator(transactions, 20)  # Show 20 transactions per page
+    page_number = request.GET.get("page", 1)
+    page_obj = paginator.get_page(page_number)
 
     # Transaction summary by category
     categories = Category.objects.filter(transactions__account=account).distinct()
@@ -109,7 +122,11 @@ def account_detail(request, pk):
 
         category_summary.append({"category": category.name, "total": total})
 
-    context = {"account": account, "transactions": transactions, "category_summary": category_summary}
+    context = {
+        "account": account, 
+        "transactions": page_obj,
+        "category_summary": category_summary
+    }
 
     return render(request, "ledger/account_detail.html", context)
 
@@ -152,9 +169,18 @@ def account_edit(request, pk):
 @login_required
 def transaction_list(request):
     """Display list of all transactions"""
-    transactions = Transaction.objects.filter(account__user=request.user).order_by("-date")
+    transactions = (
+        Transaction.objects.filter(account__user=request.user)
+        .select_related("account", "category")
+        .order_by("-date")
+    )
+    
+    # Add pagination
+    paginator = Paginator(transactions, 25)  # Show 25 transactions per page
+    page_number = request.GET.get("page", 1)
+    page_obj = paginator.get_page(page_number)
 
-    context = {"transactions": transactions}
+    context = {"transactions": page_obj}
 
     return render(request, "ledger/transaction_list.html", context)
 
@@ -162,7 +188,11 @@ def transaction_list(request):
 @login_required
 def transaction_detail(request, pk):
     """Display transaction details"""
-    transaction = get_object_or_404(Transaction, pk=pk, account__user=request.user)
+    transaction = get_object_or_404(
+        Transaction.objects.select_related("account", "category"),
+        pk=pk, 
+        account__user=request.user
+    )
 
     return render(request, "ledger/transaction_detail.html", {"transaction": transaction})
 
