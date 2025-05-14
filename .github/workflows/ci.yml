@@ -118,7 +118,7 @@ jobs:
           DB_PORT: 5432
       
       - name: Run tests with coverage
-        run: poetry run pytest
+        run: PYTHONPATH=src poetry run pytest src
         env:
           DJANGO_SETTINGS_MODULE: core.settings
           DB_HOST: localhost
