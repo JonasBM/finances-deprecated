@@ -5,6 +5,7 @@ description = "A Django application for managing personal finances"
 authors = ["Your Name <your.email@example.com>"]
 readme = "README.md"
 packages = []
+package-mode = false
 
 [tool.poetry.dependencies]
 python = "^3.12"
