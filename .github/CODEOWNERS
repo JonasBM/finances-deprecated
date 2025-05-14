@@ -1,0 +1,12 @@
+# These owners will be the default owners for everything in the repo
+* @your-github-username
+
+# Django app files
+/src/ledger/ @your-finance-experts
+
+# Docker configuration
+Dockerfile @your-devops-team
+docker-compose.yml @your-devops-team
+
+# GitHub Actions workflows
+/.github/workflows/ @your-devops-team 
