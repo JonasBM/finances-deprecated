@@ -28,7 +28,7 @@ if [ $# -eq 0 ] || [[ "$1" == "-h" ]] || [[ "$1" == "--help" ]]; then
     show_help
 fi
 
-PR_NUMBER=$1
+PR_NUMBER="$1"
 
 # Check if PR exists
 if ! gh pr view "$PR_NUMBER" &> /dev/null; then
@@ -37,7 +37,7 @@ if ! gh pr view "$PR_NUMBER" &> /dev/null; then
 fi
 
 # Create workspace directory for the PR review
-REVIEW_DIR=$(mktemp -d -t "pr-${PR_NUMBER}-review-XXXXXX")
+REVIEW_DIR="$(mktemp -d -t "pr-${PR_NUMBER}-review-XXXXXX")"
 echo "📂 Creating review workspace at $REVIEW_DIR"
 
 # Checkout the PR
@@ -46,10 +46,10 @@ gh pr checkout "$PR_NUMBER"
 
 # Get the list of changed files
 echo "🔍 Finding changed files..."
-CHANGED_FILES=$(gh pr diff --name-only "$PR_NUMBER")
+CHANGED_FILES="$(gh pr diff --name-only "$PR_NUMBER")"
 
 # Filter to just Python and HTML files
-PY_HTML_FILES=$(echo "$CHANGED_FILES" | grep -E '\.py$|\.html$' || true)
+PY_HTML_FILES="$(echo "$CHANGED_FILES" | grep -E '\.py$|\.html$' || true)"
 
 if [ -z "$PY_HTML_FILES" ]; then
     echo "⚠️ No Python or HTML files found in this PR."
@@ -100,6 +100,9 @@ $(echo "$PY_HTML_FILES" | sed 's/^/- /')
 \`\`\`bash
 # Add comment to specific file:line
 ./scripts/add_file_comment.sh $PR_NUMBER path/to/file.py 25 "Your comment here"
+
+# Add general review comment:
+./scripts/add_review_comment.sh $PR_NUMBER "Your review comment"
 
 # Submit overall review comments:
 ./scripts/review_pr.sh $PR_NUMBER -c 

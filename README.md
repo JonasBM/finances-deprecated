@@ -199,12 +199,17 @@ chmod +x scripts/*.sh
    ./scripts/review_pr.sh <PR_NUMBER> -c -r       # Request changes with comments
    ```
 
-2. **add_file_comment.sh**: Add a comment to a specific file and line
+2. **add_file_comment.sh**: Add a comment to a specific file and line directly to GitHub
    ```
    ./scripts/add_file_comment.sh <PR_NUMBER> <FILE_PATH> <LINE_NUMBER> "Your comment"
    ```
 
-3. **cursor_review.sh**: Create a dedicated Cursor workspace with Django rules automatically applied
+3. **add_review_comment.sh**: Add a general review comment to a PR
+   ```
+   ./scripts/add_review_comment.sh <PR_NUMBER> "Your review comment"
+   ```
+
+4. **cursor_review.sh**: Create a dedicated Cursor workspace with Django rules automatically applied
    ```
    ./scripts/cursor_review.sh <PR_NUMBER>
    ```

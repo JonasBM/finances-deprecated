@@ -33,7 +33,7 @@ if [ $# -eq 0 ] || [[ "$1" == "-h" ]] || [[ "$1" == "--help" ]]; then
     show_help
 fi
 
-PR_NUMBER=$1
+PR_NUMBER="$1"
 shift
 
 # Check if PR exists
@@ -81,12 +81,12 @@ echo "📄 Files changed in PR #$PR_NUMBER:"
 echo "$CHANGED_FILES" | nl
 
 # Create a temporary file for review comments
-REVIEW_FILE=$(mktemp)
+REVIEW_FILE="$(mktemp)"
 echo "# Review Comments for PR #$PR_NUMBER" > "$REVIEW_FILE"
 echo "" >> "$REVIEW_FILE"
 
 # Create a Python file that lists Django concerns
-CONCERNS_FILE=$(mktemp --suffix=.py)
+CONCERNS_FILE="$(mktemp --suffix=.py)"
 cat << 'EOF' > "$CONCERNS_FILE"
 """
 Django PR Review Concerns
@@ -160,7 +160,7 @@ EOF
 
 # Generate review concerns file
 echo "🧩 Generating Django review concerns checklist..."
-CONCERNS_CHECKLIST=$(mktemp --suffix=.md)
+CONCERNS_CHECKLIST="$(mktemp --suffix=.md)"
 python "$CONCERNS_FILE" > "$CONCERNS_CHECKLIST"
 
 # If adding comments, prepare review

@@ -28,10 +28,10 @@ if [ $# -lt 4 ] || [[ "$1" == "-h" ]] || [[ "$1" == "--help" ]]; then
     show_help
 fi
 
-PR_NUMBER=$1
-FILE_PATH=$2
-LINE_NUMBER=$3
-COMMENT=$4
+PR_NUMBER="$1"
+FILE_PATH="$2"
+LINE_NUMBER="$3"
+COMMENT="$4"
 
 # Check if PR exists
 if ! gh pr view "$PR_NUMBER" &> /dev/null; then
@@ -40,7 +40,7 @@ if ! gh pr view "$PR_NUMBER" &> /dev/null; then
 fi
 
 # Create a temporary file for the comment
-COMMENT_FILE=$(mktemp)
+COMMENT_FILE="$(mktemp)"
 echo "$COMMENT" > "$COMMENT_FILE"
 
 # Add the comment to the PR using gh pr comment

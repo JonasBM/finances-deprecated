@@ -28,8 +28,8 @@ if [ $# -lt 2 ] || [[ "$1" == "-h" ]] || [[ "$1" == "--help" ]]; then
     show_help
 fi
 
-PR_NUMBER=$1
-COMMENT=$2
+PR_NUMBER="$1"
+COMMENT="$2"
 
 # Check if PR exists
 if ! gh pr view "$PR_NUMBER" &> /dev/null; then
