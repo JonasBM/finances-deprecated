@@ -105,10 +105,10 @@ jobs:
       - name: Create static directory
         run: mkdir -p src/static
       
-      - name: Run migrations
+      - name: Run migrations for test database
         run: |
           cd src
-          poetry run python manage.py migrate
+          poetry run python manage.py migrate --settings=core.settings --database=default
         env:
           DJANGO_SETTINGS_MODULE: core.settings
           DB_HOST: localhost
@@ -117,8 +117,24 @@ jobs:
           DB_PASSWORD: postgres
           DB_PORT: 5432
       
-      - name: Run tests with coverage
-        run: PYTHONPATH=src poetry run pytest src
+      - name: Run tests with Django's test runner instead of pytest
+        run: |
+          cd src
+          poetry run python manage.py test ledger
+        env:
+          DJANGO_SETTINGS_MODULE: core.settings
+          DB_HOST: localhost
+          DB_NAME: finances_test
+          DB_USER: postgres
+          DB_PASSWORD: postgres
+          DB_PORT: 5432
+      
+      - name: Generate coverage report
+        run: |
+          cd src
+          poetry run coverage run --source=. manage.py test ledger
+          poetry run coverage xml -o ../coverage.xml
+          poetry run coverage report
         env:
           DJANGO_SETTINGS_MODULE: core.settings
           DB_HOST: localhost

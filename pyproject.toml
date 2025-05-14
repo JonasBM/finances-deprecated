@@ -25,6 +25,7 @@ isort = "^5.13.2"
 pytest = "^7.4.3"
 pytest-django = "^4.7.0"
 pytest-cov = "^4.1.0"
+coverage = "^7.4.1"
 
 [build-system]
 requires = ["poetry-core"]
