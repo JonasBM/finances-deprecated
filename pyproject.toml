@@ -4,8 +4,7 @@ version = "0.1.0"
 description = "A Django application for managing personal finances"
 authors = ["Your Name <your.email@example.com>"]
 readme = "README.md"
-packages = []
-package-mode = false
+packages = [{include = "src"}]
 
 [tool.poetry.dependencies]
 python = "^3.12"
@@ -54,4 +53,4 @@ exclude = [
 DJANGO_SETTINGS_MODULE = "core.settings"
 python_files = "test_*.py"
 testpaths = ["src"]
-addopts = "--cov=src --cov-report=xml --cov-report=term" 
+addopts = "--cov=src --cov-report=xml --cov-report=term"
