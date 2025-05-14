@@ -39,17 +39,15 @@ if ! gh pr view "$PR_NUMBER" &> /dev/null; then
     exit 1
 fi
 
-# Create a review comment
-echo "💬 Adding comment to $FILE_PATH:$LINE_NUMBER in PR #$PR_NUMBER..."
-
-# Use the GitHub CLI to add a review comment
-# First create a temporary file for the comment
+# Create a temporary file for the comment
 COMMENT_FILE=$(mktemp)
 echo "$COMMENT" > "$COMMENT_FILE"
 
-# Add the comment to the PR
-gh pr review "$PR_NUMBER" --comment --body "Reviewing file..." \
-    --comment-path "$FILE_PATH:$LINE_NUMBER" --body-file "$COMMENT_FILE"
+# Add the comment to the PR using gh pr comment
+echo "💬 Adding comment to $FILE_PATH:$LINE_NUMBER in PR #$PR_NUMBER..."
+gh pr comment "$PR_NUMBER" --body "**Comment on $FILE_PATH:$LINE_NUMBER**
+
+$COMMENT"
 
 # Clean up
 rm -f "$COMMENT_FILE"
