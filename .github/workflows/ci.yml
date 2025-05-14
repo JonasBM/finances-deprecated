@@ -105,6 +105,18 @@ jobs:
       - name: Create static directory
         run: mkdir -p src/static
       
+      - name: Create migrations
+        run: |
+          cd src
+          poetry run python manage.py makemigrations
+        env:
+          DJANGO_SETTINGS_MODULE: core.settings
+          DB_HOST: localhost
+          DB_NAME: finances_test
+          DB_USER: postgres
+          DB_PASSWORD: postgres
+          DB_PORT: 5432
+      
       - name: Run migrations for test database
         run: |
           cd src
