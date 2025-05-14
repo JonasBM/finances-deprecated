@@ -178,6 +178,46 @@ poetry run pytest
 4. Push to the branch
 5. Create a new Pull Request
 
+## PR Review Tools
+
+This project includes a set of tools to assist in PR reviews, specifically for Django code:
+
+### Setup
+
+The scripts are located in the `scripts` directory and should already be executable. If not:
+```
+chmod +x scripts/*.sh
+```
+
+### Available Scripts
+
+1. **review_pr.sh**: Checks out a PR and prepares for review
+   ```
+   ./scripts/review_pr.sh <PR_NUMBER>             # Checkout PR and analyze
+   ./scripts/review_pr.sh <PR_NUMBER> -c          # Add review comments
+   ./scripts/review_pr.sh <PR_NUMBER> -c -a       # Approve PR with comments
+   ./scripts/review_pr.sh <PR_NUMBER> -c -r       # Request changes with comments
+   ```
+
+2. **add_file_comment.sh**: Add a comment to a specific file and line
+   ```
+   ./scripts/add_file_comment.sh <PR_NUMBER> <FILE_PATH> <LINE_NUMBER> "Your comment"
+   ```
+
+3. **cursor_review.sh**: Create a dedicated Cursor workspace with Django rules automatically applied
+   ```
+   ./scripts/cursor_review.sh <PR_NUMBER>
+   ```
+
+### Cursor Rules
+
+The project includes two Cursor rules for Django development:
+
+- **django-project.mdc**: General Django development guidelines
+- **django-code-review.mdc**: PR review specific guidance
+
+These rules are automatically applied when using the `cursor_review.sh` script.
+
 ## License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
