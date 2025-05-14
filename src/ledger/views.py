@@ -1,13 +1,14 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
-from django.contrib import messages
-from django.db.models import Sum
-from django.utils import timezone
-from django.core.paginator import Paginator
 from datetime import datetime, timedelta
 
-from .models import Account, Category, Transaction, RecurringTransaction, Budget, Forecast
-from .forms import AccountForm, CategoryForm, TransactionForm, RecurringTransactionForm, BudgetForm
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db.models import Sum
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+
+from .forms import AccountForm, BudgetForm, CategoryForm, RecurringTransactionForm, TransactionForm
+from .models import Account, Budget, Category, Forecast, RecurringTransaction, Transaction
 
 
 # Dashboard view
@@ -44,9 +45,9 @@ def dashboard(request):
 
     # Budget status
     budget_data = []
-    budgets = Budget.objects.filter(
-        user=request.user, period_start__lte=today, period_end__gte=today
-    ).select_related("category")
+    budgets = Budget.objects.filter(user=request.user, period_start__lte=today, period_end__gte=today).select_related(
+        "category"
+    )
 
     for budget in budgets:
         spent = (
@@ -100,12 +101,8 @@ def account_detail(request, pk):
     account = get_object_or_404(Account, pk=pk, user=request.user)
 
     # Get transactions for this account with prefetch_related for category
-    transactions = (
-        Transaction.objects.filter(account=account)
-        .select_related("category")
-        .order_by("-date")
-    )
-    
+    transactions = Transaction.objects.filter(account=account).select_related("category").order_by("-date")
+
     # Pagination for transactions
     paginator = Paginator(transactions, 20)  # Show 20 transactions per page
     page_number = request.GET.get("page", 1)
@@ -122,11 +119,7 @@ def account_detail(request, pk):
 
         category_summary.append({"category": category.name, "total": total})
 
-    context = {
-        "account": account, 
-        "transactions": page_obj,
-        "category_summary": category_summary
-    }
+    context = {"account": account, "transactions": page_obj, "category_summary": category_summary}
 
     return render(request, "ledger/account_detail.html", context)
 
@@ -170,11 +163,9 @@ def account_edit(request, pk):
 def transaction_list(request):
     """Display list of all transactions"""
     transactions = (
-        Transaction.objects.filter(account__user=request.user)
-        .select_related("account", "category")
-        .order_by("-date")
+        Transaction.objects.filter(account__user=request.user).select_related("account", "category").order_by("-date")
     )
-    
+
     # Add pagination
     paginator = Paginator(transactions, 25)  # Show 25 transactions per page
     page_number = request.GET.get("page", 1)
@@ -189,9 +180,7 @@ def transaction_list(request):
 def transaction_detail(request, pk):
     """Display transaction details"""
     transaction = get_object_or_404(
-        Transaction.objects.select_related("account", "category"),
-        pk=pk, 
-        account__user=request.user
+        Transaction.objects.select_related("account", "category"), pk=pk, account__user=request.user
     )
 
     return render(request, "ledger/transaction_detail.html", {"transaction": transaction})

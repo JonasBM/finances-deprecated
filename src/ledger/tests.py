@@ -1,7 +1,8 @@
-from django.test import TestCase
-from django.contrib.auth import get_user_model
-from django.utils import timezone
 from decimal import Decimal
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.utils import timezone
 
 from .models import Account, Category, Transaction
 
@@ -144,6 +145,6 @@ class TransactionModelTests(TestCase):
             description="Grocery shopping",
             date=today,
         )
-        
+
         expected_str = f"{today}: Grocery shopping - 75.00"
         self.assertEqual(str(transaction), expected_str)

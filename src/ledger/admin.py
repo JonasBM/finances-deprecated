@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .models import Account, Category, Transaction, RecurringTransaction, Budget, Forecast
+
+from .models import Account, Budget, Category, Forecast, RecurringTransaction, Transaction
 
 
 @admin.register(Account)

@@ -1,9 +1,9 @@
-from django.db import models
 from django.contrib.auth import get_user_model
-from django.utils import timezone
 from django.core.validators import MinValueValidator
-from django.db.models.signals import post_save, post_delete
+from django.db import models
+from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
+from django.utils import timezone
 
 User = get_user_model()
 
@@ -100,13 +100,13 @@ def update_account_balance_on_save(sender, instance, created, **kwargs):
         # For updates, we need to fetch the original instance
         try:
             old_transaction = Transaction.objects.get(pk=instance.pk)
-            
+
             # Reverse the effect of the old transaction
             if old_transaction.transaction_type == "INCOME":
                 instance.account.balance -= old_transaction.amount
             elif old_transaction.transaction_type == "EXPENSE":
                 instance.account.balance += old_transaction.amount
-                
+
             # Apply the effect of the updated transaction
             if instance.transaction_type == "INCOME":
                 instance.account.balance += instance.amount
@@ -114,7 +114,7 @@ def update_account_balance_on_save(sender, instance, created, **kwargs):
                 instance.account.balance -= instance.amount
         except Transaction.DoesNotExist:
             pass  # Handle this gracefully
-            
+
     instance.account.save(update_fields=["balance"])
 
 
@@ -125,7 +125,7 @@ def update_account_balance_on_delete(sender, instance, **kwargs):
         instance.account.balance -= instance.amount
     elif instance.transaction_type == "EXPENSE":
         instance.account.balance += instance.amount
-    
+
     instance.account.save(update_fields=["balance"])
 
 
