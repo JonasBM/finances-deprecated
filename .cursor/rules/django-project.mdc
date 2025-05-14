@@ -33,13 +33,12 @@ alwaysApply: true
   Dependencies
   - Python 3.12
   - Django 5
-  - Django REST Framework
   - PostgreSQL
 
   Django-Specific Guidelines
   - Use Django templates for rendering HTML and DRF serializers for JSON responses.
   - Keep business logic in models and forms; keep views light and focused on request handling.
-  - Use Django's URL dispatcher (urls.py) to define clear and RESTful URL patterns.
+  - Use Django's URL dispatcher (urls.py) to define clear URL patterns.
   - Apply Django's security best practices (e.g., CSRF protection, SQL injection protection, XSS prevention).
   - Use Django’s built-in tools for testing (unittest and pytest-django) to ensure code quality and reliability.
   - Leverage Django’s caching framework to optimize performance for frequently accessed data.
