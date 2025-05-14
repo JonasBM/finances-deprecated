@@ -102,17 +102,30 @@ jobs:
           POSTGRES_PORT=5432
           EOF
       
+      - name: Create static directory
+        run: mkdir -p src/static
+      
       - name: Run migrations
         run: |
           cd src
           poetry run python manage.py migrate
         env:
           DJANGO_SETTINGS_MODULE: core.settings
+          DB_HOST: localhost
+          DB_NAME: finances_test
+          DB_USER: postgres
+          DB_PASSWORD: postgres
+          DB_PORT: 5432
       
       - name: Run tests with coverage
         run: poetry run pytest
         env:
           DJANGO_SETTINGS_MODULE: core.settings
+          DB_HOST: localhost
+          DB_NAME: finances_test
+          DB_USER: postgres
+          DB_PASSWORD: postgres
+          DB_PORT: 5432
       
       - name: Upload coverage report to Codecov
         uses: codecov/codecov-action@v3
