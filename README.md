@@ -75,7 +75,7 @@ If you prefer to develop locally instead of using Docker:
 
 2. Install dependencies:
    ```
-   poetry install --no-root
+   poetry install
    ```
 
 3. Activate the virtual environment:
