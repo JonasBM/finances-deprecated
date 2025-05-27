@@ -16,7 +16,7 @@ whitenoise = "6.6.0"
 django-crispy-forms = "2.1"
 crispy-bootstrap5 = "2023.10"
 django-filter = "23.5"
-djangorestframework = "3.14.0"
+djangorestframework = "3.16.0"
 
 [tool.poetry.group.dev.dependencies]
 flake8 = "^7.0.0"
