@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    restart: always
+    volumes:
+      - ./src:/app
+      - static_volume:/app/staticfiles
+    depends_on:
+      - db
+    env_file:
+      - ./.env
+    networks:
+      - finances-network
+
+  db:
+    image: postgres:15
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    env_file:
+      - ./.env
+    environment:
+      - POSTGRES_DB=finances
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    networks:
+      - finances-network
+
+  nginx:
+    image: nginx:latest
+    restart: always
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+      - static_volume:/home/app/staticfiles
+    ports:
+      - "80:80"
+    depends_on:
+      - web
+    networks:
+      - finances-network
+
+networks:
+  finances-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  static_volume: 

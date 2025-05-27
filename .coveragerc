@@ -1,0 +1,24 @@
+[run]
+source = src
+omit =
+    src/*/migrations/*
+    src/*/tests/*
+    src/*/admin.py
+    src/manage.py
+    src/core/asgi.py
+    src/core/wsgi.py
+    src/core/settings.py
+
+[report]
+exclude_lines =
+    pragma: no cover
+    def __repr__
+    raise NotImplementedError
+    if settings.DEBUG
+    if __name__ == .__main__.:
+    pass
+    raise ImportError
+    except ImportError
+    
+[html]
+directory = htmlcov 
